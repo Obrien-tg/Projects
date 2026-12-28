@@ -1,47 +1,37 @@
 /**
- * Controls class handles keyboard input for the car.
- * 
- * Purpose: Acts as an input manager that converts keyboard events into
- * boolean state flags (forward, reverse, left, right). The Car class
- * can then read these flags each frame to determine movement and rotation.
- * 
- * Design: This separates input handling from car logic, making the code
- * modular and testable. The Car doesn't need to know about keyboard details.
+ * Controls class handles keyboard or neural-network input for the car.
+ *
+ * KEYS cars listen for Arrow keys and WASD.
+ * AI cars expose the same flags so the neural network can drive them.
  */
 class Controls {
     /**
-     * Constructor initializes control state and sets up keyboard listeners.
-     * 
-     * Initial state: all movement flags are false (car is idle)
-     * Side effect: Registers global keyboard event listeners
+     * @param {"KEYS"|"AI"} type
      */
-    constructor() {
-        // Movement flags: boolean states updated by keyboard events
-        this.forward = false;  // True when accelerating forward (W or ArrowUp)
-        this.left = false;     // True when turning left (A or ArrowLeft)
-        this.right = false;    // True when turning right (D or ArrowRight)
-        this.reverse = false;  // True when reversing (S or ArrowDown)
-    
-        // Set up keyboard event listeners when Controls is created
-        this.#addKeyBoardListeners();
+    constructor(type = "KEYS") {
+        this.forward = false;
+        this.left = false;
+        this.right = false;
+        this.reverse = false;
+        this.type = type;
+
+        if (type === "KEYS") {
+            this.#addKeyBoardListeners();
+        }
     }
 
     /**
-     * Private method: sets up global keydown and keyup event listeners.
-     * 
-     * How it works:
-     * - On keydown: user presses a key → set corresponding flag to true
-     * - On keyup: user releases a key → set corresponding flag to false
-     * 
-     * Key mapping:
-     *   Forward:  W / ArrowUp
-     *   Reverse:  S / ArrowDown
-     *   Left:     A / ArrowLeft
-     *   Right:    D / ArrowRight
-     * 
-     * Note: This is a private method (starts with #) because only Controls
-     * should manage event listeners. External code reads the flags, not setup.
-     * 
+     * Copy network outputs onto the driving flags.
+     * @param {number[]} outputs - [forward, left, right, reverse]
+     */
+    setFromNetwork(outputs) {
+        this.forward = Boolean(outputs[0]);
+        this.left = Boolean(outputs[1]);
+        this.right = Boolean(outputs[2]);
+        this.reverse = Boolean(outputs[3]);
+    }
+
+    /**
      * @private
      */
     #addKeyBoardListeners() {
@@ -50,10 +40,8 @@ class Controls {
             "a", "A", "d", "D", "w", "W", "s", "S"
         ];
 
-        // Register keydown listener: fires when user presses a key
         window.addEventListener("keydown", (event) => {
             if (movementKeys.includes(event.key)) {
-                // Prevent page scrolling and native arrow-key behavior during gameplay.
                 event.preventDefault();
             }
 
@@ -61,27 +49,26 @@ class Controls {
                 case "ArrowLeft":
                 case "a":
                 case "A":
-                    this.left = true;  // User pressed left
+                    this.left = true;
                     break;
                 case "ArrowRight":
                 case "d":
                 case "D":
-                    this.right = true;  // User pressed right
+                    this.right = true;
                     break;
                 case "ArrowUp":
                 case "w":
                 case "W":
-                    this.forward = true;  // User pressed forward
+                    this.forward = true;
                     break;
                 case "ArrowDown":
                 case "s":
                 case "S":
-                    this.reverse = true;  // User pressed reverse
+                    this.reverse = true;
                     break;
             }
         });
 
-        // Register keyup listener: fires when user releases a key
         window.addEventListener("keyup", (event) => {
             if (movementKeys.includes(event.key)) {
                 event.preventDefault();
@@ -91,22 +78,22 @@ class Controls {
                 case "ArrowLeft":
                 case "a":
                 case "A":
-                    this.left = false;  // User released left
+                    this.left = false;
                     break;
                 case "ArrowRight":
                 case "d":
                 case "D":
-                    this.right = false;  // User released right
+                    this.right = false;
                     break;
                 case "ArrowUp":
                 case "w":
                 case "W":
-                    this.forward = false;  // User released forward
+                    this.forward = false;
                     break;
                 case "ArrowDown":
                 case "s":
                 case "S":
-                    this.reverse = false;  // User released reverse
+                    this.reverse = false;
                     break;
             }
         });

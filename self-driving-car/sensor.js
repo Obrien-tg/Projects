@@ -1,6 +1,6 @@
 /**
  * Sensor class - Raycasting for obstacle detection
- * 
+ *
  * Purpose: Gives the car "perception" by casting rays in different directions
  * and detecting distances to obstacles. This is the input for the neural network.
  */
@@ -10,11 +10,12 @@ class Sensor {
      */
     constructor(car) {
         this.car = car;
-        this.rayCount = 5;        // Number of rays to cast
-        this.rayLength = 150;     // Max distance rays can see
-        this.raySpread = Math.PI / 2; // Total spread angle (90 degrees)
-        
-        this.readings = [];       // Stores distance readings [0...1]
+        this.rayCount = 5;
+        this.rayLength = 160;
+        this.raySpread = Math.PI / 1.6;
+
+        this.readings = [];
+        this.rays = [];
     }
 
     /**
@@ -26,12 +27,14 @@ class Sensor {
     }
 
     /**
-     * Cast rays in a spread around the car
+     * Cast rays in a spread around the car.
+     * Angle 0 points up, matching the car's heading.
      * @private
      */
     #castRays(obstacles) {
         this.readings = [];
-        
+        this.rays = [];
+
         for (let i = 0; i < this.rayCount; i++) {
             const rayAngle = this.#lerp(
                 -this.raySpread / 2,
@@ -41,12 +44,13 @@ class Sensor {
 
             const start = { x: this.car.x, y: this.car.y };
             const end = {
-                x: this.car.x + Math.cos(rayAngle) * this.rayLength,
-                y: this.car.y + Math.sin(rayAngle) * this.rayLength
+                x: this.car.x + Math.sin(rayAngle) * this.rayLength,
+                y: this.car.y - Math.cos(rayAngle) * this.rayLength
             };
 
             const reading = this.#getReading(start, end, obstacles);
             this.readings.push(reading);
+            this.rays.push({ start, end, reading });
         }
     }
 
@@ -56,21 +60,25 @@ class Sensor {
      */
     #getReading(start, end, obstacles) {
         let closest = null;
-        
+
         for (const obstacle of obstacles) {
-            const touch = this.#getIntersection(
-                start, end,
-                obstacle.getBounds()
-            );
-            
-            if (!touch) continue;
-            
-            if (!closest || touch.offset < closest.offset) {
-                closest = touch;
+            const bounds = obstacle.getBounds();
+            for (let j = 0; j < bounds.length; j++) {
+                const touch = this.#getIntersection(
+                    start,
+                    end,
+                    bounds[j],
+                    bounds[(j + 1) % bounds.length]
+                );
+
+                if (!touch) continue;
+
+                if (!closest || touch.offset < closest.offset) {
+                    closest = touch;
+                }
             }
         }
 
-        // Return normalized distance (0-1) or null if no obstacle
         return closest ? closest.offset : null;
     }
 
@@ -108,38 +116,42 @@ class Sensor {
     }
 
     /**
-     * Draw sensor rays on canvas (for debugging)
-     * @param {CanvasRenderingContext2D} ctx 
+     * Network inputs: 0 when a ray sees nothing, closer hits nearer to 1.
+     * @returns {number[]}
+     */
+    offsets() {
+        return this.readings.map((reading) => (reading == null ? 0 : 1 - reading));
+    }
+
+    /**
+     * Draw sensor rays on canvas
+     * @param {CanvasRenderingContext2D} ctx
      */
     draw(ctx) {
-        for (let i = 0; i < this.rayCount; i++) {
-            const rayAngle = this.#lerp(
-                -this.raySpread / 2,
-                this.raySpread / 2,
-                this.rayCount === 1 ? 0.5 : i / (this.rayCount - 1)
-            ) + this.car.angle;
-
-            const start = { x: this.car.x, y: this.car.y };
-            const end = {
-                x: this.car.x + Math.cos(rayAngle) * this.rayLength,
-                y: this.car.y + Math.sin(rayAngle) * this.rayLength
-            };
+        for (let i = 0; i < this.rays.length; i++) {
+            const ray = this.rays[i];
+            const reading = this.readings[i];
 
             ctx.beginPath();
-            ctx.moveTo(start.x, start.y);
-            
-            // If we have a reading, draw to the obstacle
-            if (this.readings[i]) {
-                const touchX = start.x + (end.x - start.x) * this.readings[i];
-                const touchY = start.y + (end.y - start.y) * this.readings[i];
+            ctx.moveTo(ray.start.x, ray.start.y);
+
+            if (reading != null) {
+                const touchX = ray.start.x + (ray.end.x - ray.start.x) * reading;
+                const touchY = ray.start.y + (ray.end.y - ray.start.y) * reading;
                 ctx.lineTo(touchX, touchY);
-                ctx.strokeStyle = "red";
+                ctx.strokeStyle = "rgba(255, 92, 92, 0.95)";
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(touchX, touchY);
+                ctx.lineTo(ray.end.x, ray.end.y);
+                ctx.strokeStyle = "rgba(255, 214, 102, 0.28)";
             } else {
-                ctx.lineTo(end.x, end.y);
-                ctx.strokeStyle = "yellow";
+                ctx.lineTo(ray.end.x, ray.end.y);
+                ctx.strokeStyle = "rgba(255, 214, 102, 0.7)";
             }
-            
-            ctx.lineWidth = 1;
+
+            ctx.lineWidth = 2;
             ctx.stroke();
         }
     }

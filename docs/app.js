@@ -1,4 +1,4 @@
-const KEY = "flockFieldV13";
+const KEY = "flockFieldV14";
 
 const commonItems = [
   "Chickens", "Eggs", "Onions", "Tomatoes", "Potatoes",
@@ -49,6 +49,7 @@ function updatePriceDisplays() {
 
 function renderChooser() {
   const chooser = document.getElementById("itemChooser");
+  if (chooser.children.length) return; // only build once
   chooser.innerHTML = commonItems.map(name => {
     const on = data.activeItems.includes(name);
     return `<button type="button" class="${on ? 'on' : ''}" data-item="${name}">${name}</button>`;
@@ -66,9 +67,8 @@ function renderChooser() {
         if (data.prices[name] === undefined) data.prices[name] = 0;
       }
       save();
-      // Update button class in place
       btn.classList.toggle('on', !isOn);
-      renderStock();
+      renderStock(); // still needed when set changes
       renderSaleButtons();
     };
   });
@@ -79,6 +79,12 @@ function renderStock() {
   const items = getActive();
   if (!items.length) {
     board.innerHTML = "<p style='opacity:0.6'>Tap items above to start</p>";
+    return;
+  }
+  // Only rebuild if the set of items changed
+  const currentNames = Array.from(board.querySelectorAll('.label')).map(el => el.textContent);
+  if (JSON.stringify(currentNames) === JSON.stringify(items)) {
+    updateStockNumbers();
     return;
   }
   board.innerHTML = items.map(name => `
@@ -161,10 +167,11 @@ document.getElementById("recordSale").onclick = () => {
     data.stock[selectedItem] = Math.max(0, data.stock[selectedItem] - saleQty);
   }
   data.sales.unshift({ item: selectedItem, qty: saleQty, price, total, time: Date.now() });
-  if (data.sales.length > 300) data.sales.length = 300;
+  if (data.sales.length > 200) data.sales.length = 200;
   save();
   updateStockNumbers();
   renderToday();
+  // lighter history update
   renderHistory();
   document.getElementById("saleMessage").textContent = "Saved";
   setTimeout(() => document.getElementById("saleMessage").textContent = "", 1500);
@@ -189,7 +196,7 @@ document.getElementById("recordExpense").onclick = () => {
   const amount = parseFloat(document.getElementById("expenseAmount").value) || 0;
   if (!selectedExpense || amount <= 0) return;
   data.expenses.unshift({ type: selectedExpense, amount, time: Date.now() });
-  if (data.expenses.length > 300) data.expenses.length = 300;
+  if (data.expenses.length > 200) data.expenses.length = 200;
   save();
   renderToday();
   renderHistory();

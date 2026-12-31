@@ -58,4 +58,6 @@ button.big:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
 .list { list-style: none; }
 .list li { padding: 0.85rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 1.12rem; }
 textarea { min-height: 140px; resize: vertical; }
+.history-day { margin-bottom: 1.5rem; }
+.day-header { font-family: 'Fraunces', serif; font-size: 1.3rem; color: var(--gold); margin-bottom: 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid rgba(240, 196, 138, 0.2); }
 footer { text-align: center; opacity: 0.5; font-size: 0.95rem; margin-top: 2rem; margin-bottom: 0.5rem; }

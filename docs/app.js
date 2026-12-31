@@ -1,4 +1,4 @@
-const KEY = "flockFieldV8";
+const KEY = "flockFieldV9";
 
 const items = ["Chickens", "Onions", "Eggs"];
 
@@ -123,11 +123,12 @@ document.getElementById("recordSale").onclick = () => {
     total: total,
     time: Date.now()
   });
-  if (data.sales.length > 100) data.sales.length = 100;
+  if (data.sales.length > 200) data.sales.length = 200;
 
   save();
   updateStockNumbers();
   renderSales();
+  renderHistory();
 
   document.getElementById("saleMessage").textContent = "Saved";
   setTimeout(() => document.getElementById("saleMessage").textContent = "", 1500);
@@ -157,6 +158,34 @@ function renderSales() {
   list.innerHTML = todays.map(s => `<li>${s.qty} ${s.item} — $${(s.total || 0).toFixed(2)}</li>`).join("");
 }
 
+function renderHistory() {
+  const container = document.getElementById("historyList");
+  if (!data.sales.length) {
+    container.innerHTML = "<p style='opacity:0.6'>No past sales yet</p>";
+    return;
+  }
+
+  const byDay = {};
+  data.sales.forEach(s => {
+    const day = new Date(s.time).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    if (!byDay[day]) byDay[day] = [];
+    byDay[day].push(s);
+  });
+
+  let html = '';
+  for (const day of Object.keys(byDay)) {
+    const daySales = byDay[day];
+    const dayTotal = daySales.reduce((sum, s) => sum + (s.total || 0), 0);
+    html += `<div class="history-day">
+      <div class="day-header">${day} — $${dayTotal.toFixed(2)}</div>
+      <ul class="list">
+        ${daySales.map(s => `<li>${s.qty} ${s.item} — $${(s.total || 0).toFixed(2)}</li>`).join('')}
+      </ul>
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+
 const notesEl = document.getElementById("orderNotes");
 notesEl.value = data.notes || "";
 notesEl.addEventListener("input", () => {
@@ -167,3 +196,4 @@ notesEl.addEventListener("input", () => {
 renderStock();
 renderSaleButtons();
 renderSales();
+renderHistory();

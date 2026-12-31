@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Farm Helper</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3d2b1f">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>My Farm</h1>
+      <p class="subtitle">Easy helper for what you grow and sell</p>
+    </header>
+
+    <section class="manage">
+      <h2>What I grow and keep</h2>
+      <p class="hint">Choose the things on your farm. You can add or remove anytime.</p>
+      <div id="itemManager" class="item-grid"></div>
+      <button type="button" id="addCustom" class="ghost">Add my own item</button>
+    </section>
+
+    <section class="stock">
+      <h2>What I have right now</h2>
+      <p class="hint">Tap + or – to change the numbers. Tap the name for a small tip.</p>
+      <div id="stockBoard" class="board"></div>
+    </section>
+
+    <section class="sale">
+      <h2>I sold something</h2>
+      <p class="hint">Tap what you sold, then how many, then Done.</p>
+      <div class="item-buttons" id="itemButtons"></div>
+      <div class="qty-stepper" id="qtyStepper" style="display:none">
+        <button type="button" id="qtyMinus">−</button>
+        <span id="qtyDisplay">1</span>
+        <button type="button" id="qtyPlus">+</button>
+      </div>
+      <input type="number" id="price" placeholder="How much money? (optional)" min="0" step="1">
+      <input type="text" id="customer" placeholder="Who bought it? (optional)">
+      <button type="button" id="recordSale" class="big" disabled>Done – save this sale</button>
+      <p id="saleMessage" class="message"></p>
+    </section>
+
+    <section class="today">
+      <h2>Money I got today</h2>
+      <div id="todayTotal" class="total">$ 0</div>
+      <ul id="salesList" class="list"></ul>
+    </section>
+
+    <section class="notes">
+      <h2>People who want things</h2>
+      <p class="hint">Write down orders or reminders here. They stay on this phone.</p>
+      <textarea id="orderNotes" placeholder="Example: Mrs Dube wants tomatoes next week..."></textarea>
+    </section>
+
+    <footer>
+      <p>Everything stays on this device · No internet needed after opening</p>
+    </footer>
+  </div>
+
+  <dialog id="tipDialog">
+    <form method="dialog">
+      <h3 id="tipTitle"></h3>
+      <p id="tipCare"></p>
+      <p id="tipBusiness"></p>
+      <menu>
+        <button type="submit">Close</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

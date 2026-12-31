@@ -1,0 +1,9 @@
+{
+  "name": "My Farm",
+  "short_name": "My Farm",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1a120e",
+  "theme_color": "#3d2b1f",
+  "description": "Easy helper for what you grow and sell"
+}

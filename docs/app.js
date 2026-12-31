@@ -1,4 +1,4 @@
-const KEY = "flockFieldV10";
+const KEY = "flockFieldV11";
 
 const defaultItems = ["Chickens", "Onions", "Eggs"];
 
@@ -211,6 +211,19 @@ notesEl.value = data.notes || "";
 notesEl.addEventListener("input", () => {
   data.notes = notesEl.value;
   save();
+});
+
+// Tabs
+const tabs = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll(".panel");
+
+tabs.forEach(tab => {
+  tab.onclick = () => {
+    tabs.forEach(t => t.classList.remove("active"));
+    panels.forEach(p => p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.add("active");
+  };
 });
 
 renderStock();

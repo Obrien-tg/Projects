@@ -15,14 +15,22 @@
       <h1>My Farm</h1>
     </header>
 
-    <section>
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="stock">Have</button>
+      <button type="button" class="tab" data-tab="sell">Sell</button>
+      <button type="button" class="tab" data-tab="today">Today</button>
+      <button type="button" class="tab" data-tab="history">History</button>
+      <button type="button" class="tab" data-tab="notes">Notes</button>
+    </nav>
+
+    <section id="stock" class="panel active">
       <h2>What I have</h2>
       <div id="stockBoard" class="board"></div>
       <p class="hint" style="margin-top:1rem">Tap the price to change it. Tap + or – for the numbers.</p>
       <button type="button" id="addItemBtn" class="ghost">Add something I sell</button>
     </section>
 
-    <section>
+    <section id="sell" class="panel">
       <h2>I sold something</h2>
       <div class="item-buttons" id="itemButtons"></div>
       <div class="qty-stepper" id="qtyStepper" style="display:none">
@@ -34,19 +42,19 @@
       <p id="saleMessage" class="message"></p>
     </section>
 
-    <section>
+    <section id="today" class="panel">
       <h2>Today</h2>
       <div id="todayTotal" class="total">$ 0</div>
       <ul id="salesList" class="list"></ul>
     </section>
 
-    <section>
+    <section id="history" class="panel">
       <h2>History</h2>
       <p class="hint">Past days stay here.</p>
       <div id="historyList"></div>
     </section>
 
-    <section>
+    <section id="notes" class="panel">
       <h2>Notes</h2>
       <textarea id="orderNotes" placeholder="Orders or reminders..."></textarea>
     </section>

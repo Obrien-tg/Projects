@@ -1,4 +1,4 @@
-const KEY = "flockFieldV12";
+const KEY = "flockFieldV13";
 
 const commonItems = [
   "Chickens", "Eggs", "Onions", "Tomatoes", "Potatoes",
@@ -57,7 +57,8 @@ function renderChooser() {
   chooser.querySelectorAll("button").forEach(btn => {
     btn.onclick = () => {
       const name = btn.dataset.item;
-      if (data.activeItems.includes(name)) {
+      const isOn = data.activeItems.includes(name);
+      if (isOn) {
         data.activeItems = data.activeItems.filter(i => i !== name);
       } else {
         data.activeItems.push(name);
@@ -65,7 +66,8 @@ function renderChooser() {
         if (data.prices[name] === undefined) data.prices[name] = 0;
       }
       save();
-      renderChooser();
+      // Update button class in place
+      btn.classList.toggle('on', !isOn);
       renderStock();
       renderSaleButtons();
     };

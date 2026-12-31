@@ -1,4 +1,4 @@
-const KEY = "flockFieldV7";
+const KEY = "flockFieldV8";
 
 const items = ["Chickens", "Onions", "Eggs"];
 
@@ -23,12 +23,26 @@ let data = load();
 let selectedItem = null;
 let saleQty = 1;
 
+function updateStockNumbers() {
+  items.forEach(name => {
+    const numEl = document.querySelector(`.num[data-item="${name}"]`);
+    if (numEl) numEl.textContent = data.stock[name] || 0;
+  });
+}
+
+function updatePriceDisplays() {
+  items.forEach(name => {
+    const btn = document.querySelector(`#itemButtons button[data-item="${name}"] small`);
+    if (btn) btn.textContent = `$${data.prices[name] || 0}`;
+  });
+}
+
 function renderStock() {
   const board = document.getElementById("stockBoard");
   board.innerHTML = items.map(name => `
     <div class="stock-card">
       <div class="stock-info">
-        <div class="num">${data.stock[name] || 0}</div>
+        <div class="num" data-item="${name}">${data.stock[name] || 0}</div>
         <div class="label">${name}</div>
         <div class="price-row">
           <span>$</span>
@@ -48,7 +62,7 @@ function renderStock() {
       const delta = Number(btn.dataset.delta);
       data.stock[item] = Math.max(0, (data.stock[item] || 0) + delta);
       save();
-      renderStock();
+      updateStockNumbers();
     };
   });
 
@@ -58,6 +72,7 @@ function renderStock() {
       const val = parseFloat(input.value) || 0;
       data.prices[item] = Math.max(0, val);
       save();
+      updatePriceDisplays();
     };
     input.onfocus = () => input.select();
   });
@@ -111,9 +126,8 @@ document.getElementById("recordSale").onclick = () => {
   if (data.sales.length > 100) data.sales.length = 100;
 
   save();
-  renderStock();
+  updateStockNumbers();
   renderSales();
-  renderSaleButtons();
 
   document.getElementById("saleMessage").textContent = "Saved";
   setTimeout(() => document.getElementById("saleMessage").textContent = "", 1500);

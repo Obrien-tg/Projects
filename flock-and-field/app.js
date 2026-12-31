@@ -1,10 +1,11 @@
 // My Farm Helper — choose your own items
 // Common Zimbabwean mini-farm produce with simple care & business tips
 
-const KEY = "flockFieldV2";
+const KEY = "flockFieldV3";
 
 const suggestions = [
-  { name: "Chickens", care: "Keep them dry and warm. Give clean water and good feed every day. Collect eggs often if you have layers.", business: "Sell live birds or dressed. Many people buy for weekends and holidays. Keep a few for eggs." },
+  { name: "Whole chickens", care: "Keep live birds dry, warm and with clean water and feed. Process them cleanly when selling.", business: "Sell whole birds dressed or live. Popular for weekends, holidays and family meals." },
+  { name: "Chicken cuts", care: "Keep cut pieces cold and clean. Sell them the same day if you can.", business: "Cuts (legs, wings, pieces) sell well by weight. Many people buy smaller amounts this way." },
   { name: "Eggs", care: "Collect eggs daily. Keep them in a cool, dry place away from sun.", business: "Eggs sell well every day. Sell by tray or dozen. Fresh eggs fetch a better price." },
   { name: "Onions", care: "Water regularly but do not flood. Weed around them. Harvest when the tops fall over.", business: "Onions store well. Sell in small bunches or by the kilogram. Good for markets and neighbours." },
   { name: "Tomatoes", care: "Stake the plants so they do not touch the ground. Water at the roots. Watch for pests.", business: "Sell ripe ones quickly. People buy them daily. Surplus can be sold to shops or dried." },
@@ -20,8 +21,8 @@ const suggestions = [
 ];
 
 const defaultData = {
-  items: ["Chickens", "Onions", "Eggs"],
-  stock: { Chickens: 0, Onions: 0, Eggs: 0 },
+  items: ["Whole chickens", "Chicken cuts", "Eggs", "Onions"],
+  stock: { "Whole chickens": 0, "Chicken cuts": 0, Eggs: 0, Onions: 0 },
   sales: [],
   notes: ""
 };

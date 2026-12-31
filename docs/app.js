@@ -1,9 +1,10 @@
-const KEY = "flockFieldV6";
+const KEY = "flockFieldV7";
 
 const items = ["Chickens", "Onions", "Eggs"];
 
 const defaultData = {
   stock: { Chickens: 0, Onions: 0, Eggs: 0 },
+  prices: { Chickens: 5, Onions: 1, Eggs: 0.5 },
   sales: [],
   notes: ""
 };
@@ -29,6 +30,10 @@ function renderStock() {
       <div class="stock-info">
         <div class="num">${data.stock[name] || 0}</div>
         <div class="label">${name}</div>
+        <div class="price-row">
+          <span>$</span>
+          <input type="number" class="price-input" data-item="${name}" value="${data.prices[name] || 0}" min="0" step="0.1" inputmode="decimal">
+        </div>
       </div>
       <div class="stepper">
         <button type="button" data-item="${name}" data-delta="-1">−</button>
@@ -46,12 +51,22 @@ function renderStock() {
       renderStock();
     };
   });
+
+  board.querySelectorAll(".price-input").forEach(input => {
+    input.onchange = () => {
+      const item = input.dataset.item;
+      const val = parseFloat(input.value) || 0;
+      data.prices[item] = Math.max(0, val);
+      save();
+    };
+    input.onfocus = () => input.select();
+  });
 }
 
 function renderSaleButtons() {
   const container = document.getElementById("itemButtons");
   container.innerHTML = items.map(name => 
-    `<button type="button" data-item="${name}">${name}</button>`
+    `<button type="button" data-item="${name}">${name}<br><small>$${data.prices[name] || 0}</small></button>`
   ).join("");
 
   container.querySelectorAll("button").forEach(btn => {
@@ -79,6 +94,9 @@ document.getElementById("qtyPlus").onclick = () => {
 document.getElementById("recordSale").onclick = () => {
   if (!selectedItem) return;
 
+  const price = data.prices[selectedItem] || 0;
+  const total = price * saleQty;
+
   if (data.stock[selectedItem] !== undefined) {
     data.stock[selectedItem] = Math.max(0, data.stock[selectedItem] - saleQty);
   }
@@ -86,6 +104,8 @@ document.getElementById("recordSale").onclick = () => {
   data.sales.unshift({
     item: selectedItem,
     qty: saleQty,
+    price: price,
+    total: total,
     time: Date.now()
   });
   if (data.sales.length > 100) data.sales.length = 100;
@@ -93,6 +113,7 @@ document.getElementById("recordSale").onclick = () => {
   save();
   renderStock();
   renderSales();
+  renderSaleButtons();
 
   document.getElementById("saleMessage").textContent = "Saved";
   setTimeout(() => document.getElementById("saleMessage").textContent = "", 1500);
@@ -112,13 +133,14 @@ function renderSales() {
   const list = document.getElementById("salesList");
   const totalEl = document.getElementById("todayTotal");
   const todays = todaySales();
-  totalEl.textContent = `${todays.length} sales`;
+  const money = todays.reduce((sum, s) => sum + (s.total || 0), 0);
+  totalEl.textContent = `$ ${money.toFixed(2)}`;
 
   if (!todays.length) {
     list.innerHTML = "<li>Nothing yet</li>";
     return;
   }
-  list.innerHTML = todays.map(s => `<li>${s.qty} ${s.item}</li>`).join("");
+  list.innerHTML = todays.map(s => `<li>${s.qty} ${s.item} — $${(s.total || 0).toFixed(2)}</li>`).join("");
 }
 
 const notesEl = document.getElementById("orderNotes");

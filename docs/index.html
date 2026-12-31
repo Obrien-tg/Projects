@@ -7,7 +7,12 @@
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1a120e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My Farm">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <div class="app">
@@ -78,10 +83,15 @@
     </section>
 
     <footer>
-      <p>Stays on this phone</p>
+      <p>Stays on this phone · Works offline</p>
     </footer>
   </div>
 
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
   <script src="app.js"></script>
 </body>
 </html>

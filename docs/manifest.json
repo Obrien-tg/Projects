@@ -1,9 +1,24 @@
 {
   "name": "My Farm",
   "short_name": "My Farm",
-  "start_url": ".",
+  "description": "Simple pocket accountant for mini farm businesses",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#1a120e",
-  "theme_color": "#3d2b1f",
-  "description": "Easy helper for what you grow and sell"
+  "theme_color": "#1a120e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

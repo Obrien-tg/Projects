@@ -1,8 +1,9 @@
-const KEY = "flockFieldV9";
+const KEY = "flockFieldV10";
 
-const items = ["Chickens", "Onions", "Eggs"];
+const defaultItems = ["Chickens", "Onions", "Eggs"];
 
 const defaultData = {
+  items: defaultItems,
   stock: { Chickens: 0, Onions: 0, Eggs: 0 },
   prices: { Chickens: 5, Onions: 1, Eggs: 0.5 },
   sales: [],
@@ -23,15 +24,19 @@ let data = load();
 let selectedItem = null;
 let saleQty = 1;
 
+function getItems() {
+  return data.items || defaultItems;
+}
+
 function updateStockNumbers() {
-  items.forEach(name => {
+  getItems().forEach(name => {
     const numEl = document.querySelector(`.num[data-item="${name}"]`);
     if (numEl) numEl.textContent = data.stock[name] || 0;
   });
 }
 
 function updatePriceDisplays() {
-  items.forEach(name => {
+  getItems().forEach(name => {
     const btn = document.querySelector(`#itemButtons button[data-item="${name}"] small`);
     if (btn) btn.textContent = `$${data.prices[name] || 0}`;
   });
@@ -39,6 +44,7 @@ function updatePriceDisplays() {
 
 function renderStock() {
   const board = document.getElementById("stockBoard");
+  const items = getItems();
   board.innerHTML = items.map(name => `
     <div class="stock-card">
       <div class="stock-info">
@@ -80,6 +86,7 @@ function renderStock() {
 
 function renderSaleButtons() {
   const container = document.getElementById("itemButtons");
+  const items = getItems();
   container.innerHTML = items.map(name => 
     `<button type="button" data-item="${name}">${name}<br><small>$${data.prices[name] || 0}</small></button>`
   ).join("");
@@ -123,7 +130,7 @@ document.getElementById("recordSale").onclick = () => {
     total: total,
     time: Date.now()
   });
-  if (data.sales.length > 200) data.sales.length = 200;
+  if (data.sales.length > 300) data.sales.length = 300;
 
   save();
   updateStockNumbers();
@@ -185,6 +192,19 @@ function renderHistory() {
   }
   container.innerHTML = html;
 }
+
+document.getElementById("addItemBtn").onclick = () => {
+  const name = prompt("What do you sell?");
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (data.items.includes(clean)) return;
+  data.items.push(clean);
+  if (!data.stock[clean]) data.stock[clean] = 0;
+  if (!data.prices[clean]) data.prices[clean] = 0;
+  save();
+  renderStock();
+  renderSaleButtons();
+};
 
 const notesEl = document.getElementById("orderNotes");
 notesEl.value = data.notes || "";

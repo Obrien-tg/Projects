@@ -1,28 +1,25 @@
-// My Farm Helper — choose your own items
-// Common Zimbabwean mini-farm produce with simple care & business tips
-
-const KEY = "flockFieldV3";
+// My Farm Helper — parent items with optional parts
+const KEY = "flockFieldV4";
 
 const suggestions = [
-  { name: "Whole chickens", care: "Keep live birds dry, warm and with clean water and feed. Process them cleanly when selling.", business: "Sell whole birds dressed or live. Popular for weekends, holidays and family meals." },
-  { name: "Chicken cuts", care: "Keep cut pieces cold and clean. Sell them the same day if you can.", business: "Cuts (legs, wings, pieces) sell well by weight. Many people buy smaller amounts this way." },
-  { name: "Eggs", care: "Collect eggs daily. Keep them in a cool, dry place away from sun.", business: "Eggs sell well every day. Sell by tray or dozen. Fresh eggs fetch a better price." },
-  { name: "Onions", care: "Water regularly but do not flood. Weed around them. Harvest when the tops fall over.", business: "Onions store well. Sell in small bunches or by the kilogram. Good for markets and neighbours." },
-  { name: "Tomatoes", care: "Stake the plants so they do not touch the ground. Water at the roots. Watch for pests.", business: "Sell ripe ones quickly. People buy them daily. Surplus can be sold to shops or dried." },
-  { name: "Potatoes", care: "Plant in loose soil. Hill up the soil around the plants as they grow. Water evenly.", business: "Potatoes store for weeks in a cool dark place. Sell by the bag or kilogram." },
-  { name: "Cabbage", care: "Keep the soil moist. Protect from cabbage worms. Harvest when heads are firm.", business: "Sell whole heads. Popular for relish and cooking. Good at markets." },
-  { name: "Maize", care: "Plant at the right time for rain. Weed early. Watch for armyworm.", business: "Sell green mealies or dry grain. Dry grain stores well for the year." },
-  { name: "Beans", care: "Support climbing types. Water when flowering. Harvest when pods are dry.", business: "Dry beans keep for months. Sell by the cup or kilogram. Good protein for families." },
-  { name: "Goats", care: "Give them space to graze. Provide water and shelter. Watch for sickness.", business: "Goats sell well for ceremonies and meat. Keep good records of which ones you sell." },
-  { name: "Cattle", care: "Provide water, grazing or feed, and shelter. Check them regularly.", business: "Cattle are a big asset. Sell when the price is good. Milk can also bring daily money." },
-  { name: "Leafy greens", care: "Water often. Harvest outer leaves so the plant keeps growing. Protect from pests.", business: "Sell in small bunches. People buy them fresh every few days. Good quick cash." },
-  { name: "Sweet potatoes", care: "Plant slips in ridges. They need less water than many crops. Harvest when leaves yellow.", business: "They store well. Sell by the bag or piece. Popular and filling." },
-  { name: "Pumpkins", care: "Give them space to run. Water at the base. Harvest when the stem is hard.", business: "Pumpkins keep for months. Sell whole. Good for cooking and storage." }
+  { name: "Chickens", canParts: true, parts: ["Whole", "Cuts"], care: "Keep birds dry, warm, with clean water and feed. Collect eggs daily if you have layers.", business: "Sell whole birds or cuts. Both bring good money. Eggs sell every day." },
+  { name: "Eggs", canParts: false, care: "Collect daily. Keep cool and dry.", business: "Sell by tray or dozen. Fresh eggs are always wanted." },
+  { name: "Onions", canParts: false, care: "Water regularly. Weed around them. Harvest when tops fall.", business: "Store well. Sell by bunch or kilogram." },
+  { name: "Tomatoes", canParts: false, care: "Stake plants. Water at roots. Watch pests.", business: "Sell ripe ones quickly. Daily demand." },
+  { name: "Potatoes", canParts: false, care: "Loose soil. Hill up as they grow.", business: "Store in cool dark place. Sell by bag or kg." },
+  { name: "Goats", canParts: true, parts: ["Whole", "Meat cuts"], care: "Space to graze, water and shelter. Watch health.", business: "Sell live or as meat. Good for ceremonies and everyday." },
+  { name: "Cattle", canParts: true, parts: ["Whole", "Meat cuts"], care: "Water, grazing or feed, shelter. Check regularly.", business: "Big sales when price is right. Milk can bring daily money." },
+  { name: "Cabbage", canParts: false, care: "Moist soil. Protect from worms.", business: "Sell whole heads. Popular for cooking." },
+  { name: "Maize", canParts: false, care: "Plant with the rains. Weed early.", business: "Green mealies or dry grain. Grain stores well." },
+  { name: "Leafy greens", canParts: false, care: "Water often. Harvest outer leaves.", business: "Sell fresh bunches. Quick cash." }
 ];
 
 const defaultData = {
-  items: ["Whole chickens", "Chicken cuts", "Eggs", "Onions"],
-  stock: { "Whole chickens": 0, "Chicken cuts": 0, Eggs: 0, Onions: 0 },
+  parents: [
+    { name: "Chickens", sellParts: true, parts: ["Whole", "Cuts"] },
+    { name: "Onions", sellParts: false }
+  ],
+  stock: { "Chickens|Whole": 0, "Chickens|Cuts": 0, Onions: 0 },
   sales: [],
   notes: ""
 };
@@ -35,122 +32,168 @@ function load() {
     return structuredClone(defaultData);
   }
 }
-
-function save(data) {
-  localStorage.setItem(KEY, JSON.stringify(data));
-}
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
 
 let data = load();
-let selectedItem = null;
+let selectedKey = null;
 let saleQty = 1;
 
-function getTip(name) {
-  return suggestions.find(s => s.name === name) || {
-    care: "Keep them healthy and clean. Watch them every day.",
-    business: "Sell when people need them. Fresh and well-kept things sell better."
-  };
+function stockKey(parent, part) {
+  return part ? `${parent}|${part}` : parent;
 }
 
-// ——— Item manager ———
+function getParent(name) {
+  return data.parents.find(p => p.name === name);
+}
+
+function getTip(name) {
+  return suggestions.find(s => s.name === name) || { care: "Keep them well.", business: "Sell when people need them." };
+}
+
+// ——— Manager ———
 function renderManager() {
   const grid = document.getElementById("itemManager");
   grid.innerHTML = suggestions.map(s => {
-    const active = data.items.includes(s.name);
+    const active = data.parents.some(p => p.name === s.name);
     return `<button type="button" class="${active ? "on" : ""}" data-name="${s.name}">${s.name}</button>`;
   }).join("");
 
   grid.querySelectorAll("button").forEach(btn => {
-    btn.onclick = () => {
-      const name = btn.dataset.name;
-      if (data.items.includes(name)) {
-        data.items = data.items.filter(i => i !== name);
-        delete data.stock[name];
-      } else {
-        data.items.push(name);
-        if (data.stock[name] === undefined) data.stock[name] = 0;
-      }
-      save(data);
-      renderManager();
-      renderStock();
-      renderSaleButtons();
-    };
+    btn.onclick = () => toggleParent(btn.dataset.name);
   });
 }
 
-document.getElementById("addCustom").onclick = () => {
-  const name = prompt("What else do you grow or keep? (e.g. Carrots, Ducks)");
-  if (!name || !name.trim()) return;
-  const clean = name.trim();
-  if (!data.items.includes(clean)) {
-    data.items.push(clean);
-    data.stock[clean] = 0;
-    save(data);
-    renderManager();
-    renderStock();
-    renderSaleButtons();
+function toggleParent(name) {
+  const existing = getParent(name);
+  const sugg = suggestions.find(s => s.name === name);
+
+  if (existing) {
+    data.parents = data.parents.filter(p => p.name !== name);
+    Object.keys(data.stock).forEach(k => {
+      if (k === name || k.startsWith(name + "|")) delete data.stock[k];
+    });
+  } else {
+    let sellParts = false;
+    if (sugg?.canParts) {
+      sellParts = confirm(`Do you sell ${name.toLowerCase()} in parts?\n\nOK = Yes (whole and cuts)\nCancel = Whole only`);
+    }
+    data.parents.push({ name, sellParts, parts: sellParts ? (sugg.parts || ["Whole", "Cuts"]) : [] });
+    if (sellParts) {
+      (sugg.parts || ["Whole", "Cuts"]).forEach(part => {
+        data.stock[stockKey(name, part)] = 0;
+      });
+    } else {
+      data.stock[name] = 0;
+    }
   }
+  save();
+  renderManager();
+  renderStock();
+  renderSaleButtons();
+}
+
+document.getElementById("addCustom").onclick = () => {
+  const name = prompt("What else do you grow or keep?");
+  if (!name?.trim()) return;
+  const clean = name.trim();
+  if (data.parents.some(p => p.name === clean)) return;
+  const sellParts = confirm(`Does ${clean} get sold in parts sometimes?\n\nOK = Yes\nCancel = No`);
+  data.parents.push({ name: clean, sellParts, parts: sellParts ? ["Whole", "Cuts"] : [] });
+  if (sellParts) {
+    data.stock[stockKey(clean, "Whole")] = 0;
+    data.stock[stockKey(clean, "Cuts")] = 0;
+  } else {
+    data.stock[clean] = 0;
+  }
+  save();
+  renderManager();
+  renderStock();
+  renderSaleButtons();
 };
 
 // ——— Stock ———
 function renderStock() {
   const board = document.getElementById("stockBoard");
-  if (!data.items.length) {
+  if (!data.parents.length) {
     board.innerHTML = "<p class='hint'>Add some items above first.</p>";
     return;
   }
-  board.innerHTML = data.items.map(name => `
-    <div class="stock-card">
-      <div class="stock-info">
-        <div class="num">${data.stock[name] || 0}</div>
-        <div class="label tip-trigger" data-name="${name}">${name}</div>
-      </div>
-      <div class="stepper">
-        <button type="button" data-item="${name}" data-delta="-1">−</button>
-        <button type="button" data-item="${name}" data-delta="1">+</button>
-      </div>
-    </div>
-  `).join("");
+  let html = "";
+  data.parents.forEach(p => {
+    if (p.sellParts) {
+      html += `<div class="parent-header">${p.name}</div>`;
+      p.parts.forEach(part => {
+        const key = stockKey(p.name, part);
+        html += stockCard(key, `${part}`, p.name);
+      });
+    } else {
+      html += stockCard(p.name, p.name, p.name);
+    }
+  });
+  board.innerHTML = html;
 
   board.querySelectorAll(".stepper button").forEach(btn => {
     btn.onclick = () => {
-      const item = btn.dataset.item;
+      const key = btn.dataset.key;
       const delta = Number(btn.dataset.delta);
-      data.stock[item] = Math.max(0, (data.stock[item] || 0) + delta);
-      save(data);
+      data.stock[key] = Math.max(0, (data.stock[key] || 0) + delta);
+      save();
       renderStock();
     };
   });
-
   board.querySelectorAll(".tip-trigger").forEach(el => {
-    el.onclick = () => showTip(el.dataset.name);
+    el.onclick = () => showTip(el.dataset.parent);
   });
 }
 
-function showTip(name) {
-  const tip = getTip(name);
-  document.getElementById("tipTitle").textContent = name;
+function stockCard(key, label, parent) {
+  return `
+    <div class="stock-card ${label !== parent ? 'part' : ''}">
+      <div class="stock-info">
+        <div class="num">${data.stock[key] || 0}</div>
+        <div class="label tip-trigger" data-parent="${parent}">${label}</div>
+      </div>
+      <div class="stepper">
+        <button type="button" data-key="${key}" data-delta="-1">−</button>
+        <button type="button" data-key="${key}" data-delta="1">+</button>
+      </div>
+    </div>`;
+}
+
+function showTip(parentName) {
+  const tip = getTip(parentName);
+  document.getElementById("tipTitle").textContent = parentName;
   document.getElementById("tipCare").textContent = "Care: " + tip.care;
   document.getElementById("tipBusiness").textContent = "Selling: " + tip.business;
   document.getElementById("tipDialog").showModal();
 }
 
-// ——— Sales buttons ———
+// ——— Sale buttons ———
 function renderSaleButtons() {
   const container = document.getElementById("itemButtons");
-  container.innerHTML = data.items.map(name => 
-    `<button type="button" data-item="${name}">${name}</button>`
+  let buttons = [];
+  data.parents.forEach(p => {
+    if (p.sellParts) {
+      p.parts.forEach(part => {
+        buttons.push({ key: stockKey(p.name, part), label: `${p.name} – ${part}`, parent: p.name });
+      });
+    } else {
+      buttons.push({ key: p.name, label: p.name, parent: p.name });
+    }
+  });
+  container.innerHTML = buttons.map(b => 
+    `<button type="button" data-key="${b.key}" data-parent="${b.parent}">${b.label}</button>`
   ).join("");
 
   container.querySelectorAll("button").forEach(btn => {
     btn.onclick = () => {
       container.querySelectorAll("button").forEach(b => b.classList.remove("selected"));
       btn.classList.add("selected");
-      selectedItem = btn.dataset.item;
+      selectedKey = btn.dataset.key;
       saleQty = 1;
-      document.getElementById("qtyDisplay").textContent = saleQty;
+      document.getElementById("qtyDisplay").textContent = "1";
       document.getElementById("qtyStepper").style.display = "flex";
       document.getElementById("recordSale").disabled = false;
-      document.getElementById("saleMessage").textContent = "";
     };
   });
 }
@@ -159,23 +202,24 @@ document.getElementById("qtyMinus").onclick = () => {
   saleQty = Math.max(1, saleQty - 1);
   document.getElementById("qtyDisplay").textContent = saleQty;
 };
-
 document.getElementById("qtyPlus").onclick = () => {
   saleQty += 1;
   document.getElementById("qtyDisplay").textContent = saleQty;
 };
 
 document.getElementById("recordSale").onclick = () => {
-  if (!selectedItem) return;
+  if (!selectedKey) return;
   const price = document.getElementById("price").value;
   const customer = document.getElementById("customer").value.trim();
 
-  if (data.stock[selectedItem] !== undefined) {
-    data.stock[selectedItem] = Math.max(0, data.stock[selectedItem] - saleQty);
+  if (data.stock[selectedKey] !== undefined) {
+    data.stock[selectedKey] = Math.max(0, data.stock[selectedKey] - saleQty);
   }
 
+  const parent = selectedKey.includes("|") ? selectedKey.split("|")[0] : selectedKey;
   data.sales.unshift({
-    item: selectedItem,
+    key: selectedKey,
+    parent,
     qty: saleQty,
     price: price || null,
     customer: customer || null,
@@ -183,15 +227,14 @@ document.getElementById("recordSale").onclick = () => {
   });
   if (data.sales.length > 300) data.sales.length = 300;
 
-  save(data);
+  save();
   renderStock();
   renderSales();
 
-  document.getElementById("saleMessage").textContent = `Saved! You sold ${saleQty} ${selectedItem.toLowerCase()}.`;
-  setTimeout(() => document.getElementById("saleMessage").textContent = "", 3000);
+  document.getElementById("saleMessage").textContent = "Saved!";
+  setTimeout(() => document.getElementById("saleMessage").textContent = "", 2500);
 
-  selectedItem = null;
-  saleQty = 1;
+  selectedKey = null;
   document.querySelectorAll("#itemButtons button").forEach(b => b.classList.remove("selected"));
   document.getElementById("qtyStepper").style.display = "none";
   document.getElementById("recordSale").disabled = true;
@@ -213,22 +256,23 @@ function renderSales() {
   totalEl.textContent = `$ ${total.toFixed(0)}`;
 
   if (!todays.length) {
-    list.innerHTML = "<li>No sales recorded today yet.</li>";
+    list.innerHTML = "<li>No sales today yet.</li>";
     return;
   }
   list.innerHTML = todays.map(s => {
+    const label = s.key.includes("|") ? s.key.replace("|", " – ") : s.key;
     const money = s.price ? ` for $${Number(s.price).toFixed(0)}` : "";
     const who = s.customer ? ` to ${s.customer}` : "";
-    return `<li>Sold ${s.qty} ${s.item.toLowerCase()}${money}${who}</li>`;
+    return `<li>Sold ${s.qty} ${label}${money}${who}</li>`;
   }).join("");
 }
 
-// ——— Notes ———
+// Notes
 const notesEl = document.getElementById("orderNotes");
 notesEl.value = data.notes || "";
 notesEl.addEventListener("input", () => {
   data.notes = notesEl.value;
-  save(data);
+  save();
 });
 
 // Start

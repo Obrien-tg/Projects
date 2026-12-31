@@ -2,74 +2,66 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flock & Field — Mini Farm Desk</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Farm Helper</title>
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#3d2b1f">
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>Flock & Field</h1>
-      <p class="subtitle">Mini farm desk</p>
+      <h1>My Farm</h1>
+      <p class="subtitle">Easy helper for chickens, onions and eggs</p>
     </header>
 
+    <!-- What I have -->
     <section class="stock">
-      <h2>Current stock</h2>
+      <h2>What I have right now</h2>
+      <p class="hint">Tap the + or – buttons to change the numbers.</p>
       <div id="stockBoard" class="board"></div>
-      <button id="adjustStock" class="ghost">Adjust stock</button>
     </section>
 
+    <!-- I sold something -->
     <section class="sale">
-      <h2>Log a sale</h2>
-      <form id="saleForm">
-        <select id="item" required>
-          <option value="">Item…</option>
-          <option>Chickens</option>
-          <option>Onions</option>
-          <option>Eggs</option>
-          <option>Other</option>
-        </select>
-        <input type="number" id="qty" min="1" placeholder="Quantity" required>
-        <input type="number" id="price" min="0" step="0.01" placeholder="Total price">
-        <input type="text" id="customer" placeholder="Customer / note (optional)">
-        <button type="submit">Record sale</button>
-      </form>
+      <h2>I sold something</h2>
+      <p class="hint">Tap what you sold, then how many, then Done.</p>
+      <div class="item-buttons" id="itemButtons">
+        <button type="button" data-item="Chickens">Chickens</button>
+        <button type="button" data-item="Onions">Onions</button>
+        <button type="button" data-item="Eggs">Eggs</button>
+      </div>
+      <div class="qty-stepper" id="qtyStepper" style="display:none">
+        <button type="button" id="qtyMinus">−</button>
+        <span id="qtyDisplay">1</span>
+        <button type="button" id="qtyPlus">+</button>
+      </div>
+      <input type="number" id="price" placeholder="How much money? (optional)" min="0" step="1">
+      <input type="text" id="customer" placeholder="Who bought it? (optional)">
+      <button type="button" id="recordSale" class="big" disabled>Done – save this sale</button>
+      <p id="saleMessage" class="message"></p>
     </section>
 
+    <!-- Money today -->
     <section class="today">
-      <h2>Today’s sales</h2>
-      <div id="todayTotal" class="total"></div>
+      <h2>Money I got today</h2>
+      <div id="todayTotal" class="total">R 0</div>
       <ul id="salesList" class="list"></ul>
     </section>
 
+    <!-- Notes -->
     <section class="notes">
-      <h2>Customer notes</h2>
-      <textarea id="orderNotes" placeholder="Who wants chickens next week? Onion orders? Anything to remember…"></textarea>
+      <h2>People who want things</h2>
+      <p class="hint">Write down orders or reminders here. They stay on this phone.</p>
+      <textarea id="orderNotes" placeholder="Example: Mrs Dube wants 2 chickens next week..."></textarea>
     </section>
 
     <footer>
-      <p>Local only · No accounts · Made for small farms</p>
+      <p>Everything stays on this device · No internet needed after opening</p>
     </footer>
   </div>
-
-  <!-- Stock adjust modal -->
-  <dialog id="stockDialog">
-    <form method="dialog" id="stockForm">
-      <h3>Adjust stock</h3>
-      <label>Chickens <input type="number" id="stockChickens" min="0"></label>
-      <label>Onions <input type="number" id="stockOnions" min="0"></label>
-      <label>Eggs <input type="number" id="stockEggs" min="0"></label>
-      <menu>
-        <button type="button" id="cancelStock">Cancel</button>
-        <button type="submit">Save</button>
-      </menu>
-    </form>
-  </dialog>
-
   <script src="app.js"></script>
 </body>
 </html>

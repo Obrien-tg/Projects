@@ -18,6 +18,7 @@
     <nav class="tabs">
       <button type="button" class="tab active" data-tab="stock">Have</button>
       <button type="button" class="tab" data-tab="sell">Sell</button>
+      <button type="button" class="tab" data-tab="spend">Spend</button>
       <button type="button" class="tab" data-tab="today">Today</button>
       <button type="button" class="tab" data-tab="history">History</button>
       <button type="button" class="tab" data-tab="notes">Notes</button>
@@ -25,9 +26,9 @@
 
     <section id="stock" class="panel active">
       <h2>What I have</h2>
+      <p class="hint">Tap what you grow or keep. Then set numbers and prices.</p>
+      <div id="itemChooser" class="item-grid"></div>
       <div id="stockBoard" class="board"></div>
-      <p class="hint" style="margin-top:1rem">Tap the price to change it. Tap + or – for the numbers.</p>
-      <button type="button" id="addItemBtn" class="ghost">Add something I sell</button>
     </section>
 
     <section id="sell" class="panel">
@@ -38,19 +39,36 @@
         <span id="qtyDisplay">1</span>
         <button type="button" id="qtyPlus">+</button>
       </div>
-      <button type="button" id="recordSale" class="big" disabled>Save</button>
+      <button type="button" id="recordSale" class="big" disabled>Save sale</button>
       <p id="saleMessage" class="message"></p>
+    </section>
+
+    <section id="spend" class="panel">
+      <h2>I spent money</h2>
+      <div class="item-buttons" id="expenseButtons">
+        <button type="button" data-exp="Feed">Feed</button>
+        <button type="button" data-exp="Transport">Transport</button>
+        <button type="button" data-exp="Seeds">Seeds</button>
+        <button type="button" data-exp="Other">Other</button>
+      </div>
+      <input type="number" id="expenseAmount" placeholder="How much?" min="0" step="1" inputmode="decimal">
+      <button type="button" id="recordExpense" class="big" disabled>Save spent</button>
+      <p id="expenseMessage" class="message"></p>
     </section>
 
     <section id="today" class="panel">
       <h2>Today</h2>
-      <div id="todayTotal" class="total">$ 0</div>
+      <div class="money-summary">
+        <div class="money-box"><div class="money-label">Got</div><div id="todayIn" class="money-num">$ 0</div></div>
+        <div class="money-box"><div class="money-label">Spent</div><div id="todayOut" class="money-num">$ 0</div></div>
+        <div class="money-box highlight"><div class="money-label">Left</div><div id="todayLeft" class="money-num">$ 0</div></div>
+      </div>
       <ul id="salesList" class="list"></ul>
     </section>
 
     <section id="history" class="panel">
       <h2>History</h2>
-      <p class="hint">Past days stay here.</p>
+      <p class="hint">Past days.</p>
       <div id="historyList"></div>
     </section>
 

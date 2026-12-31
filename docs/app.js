@@ -1,12 +1,16 @@
-const KEY = "flockFieldV11";
+const KEY = "flockFieldV12";
 
-const defaultItems = ["Chickens", "Onions", "Eggs"];
+const commonItems = [
+  "Chickens", "Eggs", "Onions", "Tomatoes", "Potatoes",
+  "Goats", "Maize", "Cabbage", "Rape", "Beans"
+];
 
 const defaultData = {
-  items: defaultItems,
+  activeItems: ["Chickens", "Onions", "Eggs"],
   stock: { Chickens: 0, Onions: 0, Eggs: 0 },
   prices: { Chickens: 5, Onions: 1, Eggs: 0.5 },
   sales: [],
+  expenses: [],
   notes: ""
 };
 
@@ -23,28 +27,58 @@ function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
 let data = load();
 let selectedItem = null;
 let saleQty = 1;
+let selectedExpense = null;
 
-function getItems() {
-  return data.items || defaultItems;
+function getActive() {
+  return data.activeItems || [];
 }
 
 function updateStockNumbers() {
-  getItems().forEach(name => {
+  getActive().forEach(name => {
     const numEl = document.querySelector(`.num[data-item="${name}"]`);
     if (numEl) numEl.textContent = data.stock[name] || 0;
   });
 }
 
 function updatePriceDisplays() {
-  getItems().forEach(name => {
+  getActive().forEach(name => {
     const btn = document.querySelector(`#itemButtons button[data-item="${name}"] small`);
     if (btn) btn.textContent = `$${data.prices[name] || 0}`;
   });
 }
 
+function renderChooser() {
+  const chooser = document.getElementById("itemChooser");
+  chooser.innerHTML = commonItems.map(name => {
+    const on = data.activeItems.includes(name);
+    return `<button type="button" class="${on ? 'on' : ''}" data-item="${name}">${name}</button>`;
+  }).join("");
+
+  chooser.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      const name = btn.dataset.item;
+      if (data.activeItems.includes(name)) {
+        data.activeItems = data.activeItems.filter(i => i !== name);
+      } else {
+        data.activeItems.push(name);
+        if (data.stock[name] === undefined) data.stock[name] = 0;
+        if (data.prices[name] === undefined) data.prices[name] = 0;
+      }
+      save();
+      renderChooser();
+      renderStock();
+      renderSaleButtons();
+    };
+  });
+}
+
 function renderStock() {
   const board = document.getElementById("stockBoard");
-  const items = getItems();
+  const items = getActive();
+  if (!items.length) {
+    board.innerHTML = "<p style='opacity:0.6'>Tap items above to start</p>";
+    return;
+  }
   board.innerHTML = items.map(name => `
     <div class="stock-card">
       <div class="stock-info">
@@ -86,7 +120,11 @@ function renderStock() {
 
 function renderSaleButtons() {
   const container = document.getElementById("itemButtons");
-  const items = getItems();
+  const items = getActive();
+  if (!items.length) {
+    container.innerHTML = "<p style='opacity:0.6'>Add items first on Have</p>";
+    return;
+  }
   container.innerHTML = items.map(name => 
     `<button type="button" data-item="${name}">${name}<br><small>$${data.prices[name] || 0}</small></button>`
   ).join("");
@@ -115,96 +153,116 @@ document.getElementById("qtyPlus").onclick = () => {
 
 document.getElementById("recordSale").onclick = () => {
   if (!selectedItem) return;
-
   const price = data.prices[selectedItem] || 0;
   const total = price * saleQty;
-
   if (data.stock[selectedItem] !== undefined) {
     data.stock[selectedItem] = Math.max(0, data.stock[selectedItem] - saleQty);
   }
-
-  data.sales.unshift({
-    item: selectedItem,
-    qty: saleQty,
-    price: price,
-    total: total,
-    time: Date.now()
-  });
+  data.sales.unshift({ item: selectedItem, qty: saleQty, price, total, time: Date.now() });
   if (data.sales.length > 300) data.sales.length = 300;
-
   save();
   updateStockNumbers();
-  renderSales();
+  renderToday();
   renderHistory();
-
   document.getElementById("saleMessage").textContent = "Saved";
   setTimeout(() => document.getElementById("saleMessage").textContent = "", 1500);
-
   selectedItem = null;
   document.querySelectorAll("#itemButtons button").forEach(b => b.classList.remove("selected"));
   document.getElementById("qtyStepper").style.display = "none";
   document.getElementById("recordSale").disabled = true;
 };
 
+// Expenses
+const expButtons = document.querySelectorAll("#expenseButtons button");
+expButtons.forEach(btn => {
+  btn.onclick = () => {
+    expButtons.forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedExpense = btn.dataset.exp;
+    document.getElementById("recordExpense").disabled = false;
+  };
+});
+
+document.getElementById("recordExpense").onclick = () => {
+  const amount = parseFloat(document.getElementById("expenseAmount").value) || 0;
+  if (!selectedExpense || amount <= 0) return;
+  data.expenses.unshift({ type: selectedExpense, amount, time: Date.now() });
+  if (data.expenses.length > 300) data.expenses.length = 300;
+  save();
+  renderToday();
+  renderHistory();
+  document.getElementById("expenseMessage").textContent = "Saved";
+  setTimeout(() => document.getElementById("expenseMessage").textContent = "", 1500);
+  document.getElementById("expenseAmount").value = "";
+  expButtons.forEach(b => b.classList.remove("selected"));
+  selectedExpense = null;
+  document.getElementById("recordExpense").disabled = true;
+};
+
 function todaySales() {
   const today = new Date().toDateString();
   return data.sales.filter(s => new Date(s.time).toDateString() === today);
 }
+function todayExpenses() {
+  const today = new Date().toDateString();
+  return data.expenses.filter(e => new Date(e.time).toDateString() === today);
+}
 
-function renderSales() {
-  const list = document.getElementById("salesList");
-  const totalEl = document.getElementById("todayTotal");
+function renderToday() {
   const todays = todaySales();
-  const money = todays.reduce((sum, s) => sum + (s.total || 0), 0);
-  totalEl.textContent = `$ ${money.toFixed(2)}`;
+  const todayExp = todayExpenses();
+  const inMoney = todays.reduce((sum, s) => sum + (s.total || 0), 0);
+  const outMoney = todayExp.reduce((sum, e) => sum + (e.amount || 0), 0);
+  const left = inMoney - outMoney;
 
-  if (!todays.length) {
-    list.innerHTML = "<li>Nothing yet</li>";
-    return;
+  document.getElementById("todayIn").textContent = `$ ${inMoney.toFixed(2)}`;
+  document.getElementById("todayOut").textContent = `$ ${outMoney.toFixed(2)}`;
+  document.getElementById("todayLeft").textContent = `$ ${left.toFixed(2)}`;
+
+  const list = document.getElementById("salesList");
+  let html = '';
+  if (todays.length) {
+    html += todays.map(s => `<li>Sold ${s.qty} ${s.item} — $${(s.total || 0).toFixed(2)}</li>`).join('');
   }
-  list.innerHTML = todays.map(s => `<li>${s.qty} ${s.item} — $${(s.total || 0).toFixed(2)}</li>`).join("");
+  if (todayExp.length) {
+    html += todayExp.map(e => `<li>Spent on ${e.type} — $${(e.amount || 0).toFixed(2)}</li>`).join('');
+  }
+  list.innerHTML = html || "<li>Nothing yet</li>";
 }
 
 function renderHistory() {
   const container = document.getElementById("historyList");
-  if (!data.sales.length) {
-    container.innerHTML = "<p style='opacity:0.6'>No past sales yet</p>";
+  const all = [...data.sales.map(s => ({...s, kind:'sale'})), ...data.expenses.map(e => ({...e, kind:'exp'}))];
+  if (!all.length) {
+    container.innerHTML = "<p style='opacity:0.6'>No past yet</p>";
     return;
   }
+  all.sort((a,b) => b.time - a.time);
 
   const byDay = {};
-  data.sales.forEach(s => {
-    const day = new Date(s.time).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  all.forEach(entry => {
+    const day = new Date(entry.time).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     if (!byDay[day]) byDay[day] = [];
-    byDay[day].push(s);
+    byDay[day].push(entry);
   });
 
   let html = '';
   for (const day of Object.keys(byDay)) {
-    const daySales = byDay[day];
-    const dayTotal = daySales.reduce((sum, s) => sum + (s.total || 0), 0);
+    const entries = byDay[day];
+    const dayIn = entries.filter(e => e.kind==='sale').reduce((sum, e) => sum + (e.total || 0), 0);
+    const dayOut = entries.filter(e => e.kind==='exp').reduce((sum, e) => sum + (e.amount || 0), 0);
     html += `<div class="history-day">
-      <div class="day-header">${day} — $${dayTotal.toFixed(2)}</div>
+      <div class="day-header">${day} — Got $${dayIn.toFixed(2)} Spent $${dayOut.toFixed(2)}</div>
       <ul class="list">
-        ${daySales.map(s => `<li>${s.qty} ${s.item} — $${(s.total || 0).toFixed(2)}</li>`).join('')}
+        ${entries.map(e => e.kind==='sale' 
+          ? `<li>Sold ${e.qty} ${e.item} — $${(e.total||0).toFixed(2)}</li>`
+          : `<li>Spent on ${e.type} — $${(e.amount||0).toFixed(2)}</li>`
+        ).join('')}
       </ul>
     </div>`;
   }
   container.innerHTML = html;
 }
-
-document.getElementById("addItemBtn").onclick = () => {
-  const name = prompt("What do you sell?");
-  if (!name || !name.trim()) return;
-  const clean = name.trim();
-  if (data.items.includes(clean)) return;
-  data.items.push(clean);
-  if (!data.stock[clean]) data.stock[clean] = 0;
-  if (!data.prices[clean]) data.prices[clean] = 0;
-  save();
-  renderStock();
-  renderSaleButtons();
-};
 
 const notesEl = document.getElementById("orderNotes");
 notesEl.value = data.notes || "";
@@ -216,7 +274,6 @@ notesEl.addEventListener("input", () => {
 // Tabs
 const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
-
 tabs.forEach(tab => {
   tab.onclick = () => {
     tabs.forEach(t => t.classList.remove("active"));
@@ -226,7 +283,8 @@ tabs.forEach(tab => {
   };
 });
 
+renderChooser();
 renderStock();
 renderSaleButtons();
-renderSales();
+renderToday();
 renderHistory();

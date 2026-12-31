@@ -1,0 +1,190 @@
+:root {
+  --soil: #1a120b;
+  --earth: #2c1810;
+  --leaf: #3d5a3a;
+  --gold: #d4a373;
+  --cream: #f5e6d3;
+  --soft: #e8d5c4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--soil);
+  color: var(--cream);
+  font-family: 'Outfit', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#garden {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.overlay {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--gold);
+}
+
+.tagline {
+  font-size: 1.1rem;
+  opacity: 0.8;
+  margin-top: 0.5rem;
+  font-weight: 300;
+}
+
+.seasons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.seasons button {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.seasons button.active,
+.seasons button:hover {
+  background: var(--gold);
+  color: var(--soil);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 2rem;
+  flex: 1;
+}
+
+.crop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.crop-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(212,163,115,0.2);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.crop-item:hover,
+.crop-item.active {
+  background: rgba(212,163,115,0.12);
+  border-color: var(--gold);
+}
+
+.crop-item h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.crop-item span {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.detail {
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(212,163,115,0.15);
+  border-radius: 16px;
+  padding: 2rem;
+  min-height: 420px;
+}
+
+.detail h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.8rem;
+  font-weight: 400;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.detail p {
+  line-height: 1.6;
+  font-size: 1.05rem;
+  margin-bottom: 1.5rem;
+}
+
+.meta {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.meta div {
+  background: rgba(212,163,115,0.1);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+}
+
+.notes h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+#journal {
+  width: 100%;
+  min-height: 120px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(212,163,115,0.2);
+  border-radius: 8px;
+  color: var(--cream);
+  padding: 1rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+footer {
+  text-align: center;
+  margin-top: 3rem;
+  opacity: 0.5;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 800px) {
+  main { grid-template-columns: 1fr; }
+  .overlay { padding: 1.2rem; }
+}

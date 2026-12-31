@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harvest Commons — Seasonal Food for the People</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="garden"></canvas>
+  <div class="overlay">
+    <header>
+      <h1>Harvest Commons</h1>
+      <p class="tagline">An artistic atlas of seasonal food for the people</p>
+    </header>
+
+    <nav class="seasons">
+      <button data-season="spring" class="active">Spring</button>
+      <button data-season="summer">Summer</button>
+      <button data-season="autumn">Autumn</button>
+      <button data-season="winter">Winter</button>
+    </nav>
+
+    <main>
+      <section class="crop-list" id="cropList"></section>
+      <section class="detail" id="detail">
+        <h2 id="cropName">Select a season</h2>
+        <p id="cropDesc">Choose a season above to explore crops that thrive then — and why they matter for people and the land.</p>
+        <div class="meta" id="meta"></div>
+        <div class="notes">
+          <h3>Your garden notes</h3>
+          <textarea id="journal" placeholder="What are you growing? What are you learning? Notes stay only on this device..."></textarea>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Open knowledge · No accounts · Made for growers and eaters</p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

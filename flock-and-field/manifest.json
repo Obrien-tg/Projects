@@ -1,0 +1,9 @@
+{
+  "name": "Flock & Field",
+  "short_name": "Flock & Field",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#2a1f18",
+  "theme_color": "#3d2b1f",
+  "description": "Mini farm desk for stock and sales"
+}

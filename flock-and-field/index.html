@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flock & Field — Mini Farm Desk</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3d2b1f">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Flock & Field</h1>
+      <p class="subtitle">Mini farm desk</p>
+    </header>
+
+    <section class="stock">
+      <h2>Current stock</h2>
+      <div id="stockBoard" class="board"></div>
+      <button id="adjustStock" class="ghost">Adjust stock</button>
+    </section>
+
+    <section class="sale">
+      <h2>Log a sale</h2>
+      <form id="saleForm">
+        <select id="item" required>
+          <option value="">Item…</option>
+          <option>Chickens</option>
+          <option>Onions</option>
+          <option>Eggs</option>
+          <option>Other</option>
+        </select>
+        <input type="number" id="qty" min="1" placeholder="Quantity" required>
+        <input type="number" id="price" min="0" step="0.01" placeholder="Total price">
+        <input type="text" id="customer" placeholder="Customer / note (optional)">
+        <button type="submit">Record sale</button>
+      </form>
+    </section>
+
+    <section class="today">
+      <h2>Today’s sales</h2>
+      <div id="todayTotal" class="total"></div>
+      <ul id="salesList" class="list"></ul>
+    </section>
+
+    <section class="notes">
+      <h2>Customer notes</h2>
+      <textarea id="orderNotes" placeholder="Who wants chickens next week? Onion orders? Anything to remember…"></textarea>
+    </section>
+
+    <footer>
+      <p>Local only · No accounts · Made for small farms</p>
+    </footer>
+  </div>
+
+  <!-- Stock adjust modal -->
+  <dialog id="stockDialog">
+    <form method="dialog" id="stockForm">
+      <h3>Adjust stock</h3>
+      <label>Chickens <input type="number" id="stockChickens" min="0"></label>
+      <label>Onions <input type="number" id="stockOnions" min="0"></label>
+      <label>Eggs <input type="number" id="stockEggs" min="0"></label>
+      <menu>
+        <button type="button" id="cancelStock">Cancel</button>
+        <button type="submit">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
